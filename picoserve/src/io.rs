@@ -124,8 +124,10 @@ pub trait Socket: Sized {
 #[cfg(any(feature = "tokio", test))]
 pub(crate) mod tokio_support {
     use embedded_io_async::{Error, ErrorKind, ErrorType, Read, Write};
+    use thiserror::Error;
 
-    #[derive(Debug)]
+    #[derive(Debug, Error)]
+    #[error("Tokio I/O Error: {0}")]
     pub struct TokioIoError(pub std::io::Error);
 
     impl Error for TokioIoError {
@@ -151,6 +153,11 @@ pub(crate) mod tokio_support {
         async fn write(&mut self, buf: &[u8]) -> Result<usize, Self::Error> {
             use tokio::io::AsyncWriteExt;
             self.0.write(buf).await.map_err(TokioIoError)
+        }
+
+        async fn flush(&mut self) -> Result<(), Self::Error> {
+            use tokio::io::AsyncWriteExt;
+            self.0.flush().await.map_err(TokioIoError)
         }
     }
 
@@ -202,8 +209,14 @@ pub(crate) mod tokio_support {
 #[cfg(feature = "embassy")]
 impl<'s> Socket for embassy_net::tcp::TcpSocket<'s> {
     type Error = embassy_net::tcp::Error;
-    type ReadHalf<'a> = embassy_net::tcp::TcpReader<'a> where 's: 'a;
-    type WriteHalf<'a> = embassy_net::tcp::TcpWriter<'a> where 's: 'a;
+    type ReadHalf<'a>
+        = embassy_net::tcp::TcpReader<'a>
+    where
+        's: 'a;
+    type WriteHalf<'a>
+        = embassy_net::tcp::TcpWriter<'a>
+    where
+        's: 'a;
 
     fn split(&mut self) -> (Self::ReadHalf<'_>, Self::WriteHalf<'_>) {
         embassy_net::tcp::TcpSocket::split(self)

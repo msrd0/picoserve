@@ -164,8 +164,16 @@ impl<TX: io::Write<Error = Infallible>, RX: io::Read<Error = Infallible>> io::So
 {
     type Error = Infallible;
 
-    type ReadHalf<'a> = &'a mut RX where TX: 'a, RX: 'a;
-    type WriteHalf<'a> = &'a mut TX where TX: 'a, RX: 'a;
+    type ReadHalf<'a>
+        = &'a mut RX
+    where
+        TX: 'a,
+        RX: 'a;
+    type WriteHalf<'a>
+        = &'a mut TX
+    where
+        TX: 'a,
+        RX: 'a;
 
     fn split(&mut self) -> (Self::ReadHalf<'_>, Self::WriteHalf<'_>) {
         (&mut self.rx, &mut self.tx)

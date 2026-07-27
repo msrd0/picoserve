@@ -38,26 +38,31 @@ pub mod url_encoded;
 #[cfg(test)]
 mod tests;
 
-pub use logging::LogDisplay;
-pub use routing::Router;
-pub use time::Timer;
+pub use self::logging::LogDisplay;
+pub use self::routing::Router;
+pub use self::time::Timer;
 
-use time::TimerExt;
+use self::time::TimerExt;
+use thiserror::Error;
 
 /// A Marker showing that the response has been sent.
 pub struct ResponseSent(());
 
 /// Errors arising while handling a request.
-#[derive(Debug)]
+#[derive(Debug, Error)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Error<E: embedded_io_async::Error> {
     /// Error while reading from the socket.
+    #[error("Read Error: {0}")]
     Read(E),
     /// Timeout while reading from the socket.
+    #[error("Read Timeout")]
     ReadTimeout,
     /// Error while writing to the socket.
+    #[error("Write Error: {0}")]
     Write(E),
     /// Timeout while writing to the socket.
+    #[error("Write Timeout")]
     WriteTimeout,
 }
 
