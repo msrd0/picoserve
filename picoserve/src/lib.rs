@@ -746,11 +746,13 @@ impl<
 
         let mut shutdown_signal = core::pin::pin!(shutdown_signal);
 
+        let remote_addr = token.remote_addr();
+
         let mut socket = match futures::select_either(shutdown_signal.as_mut(), async {
             let mut socket =
                 embassy_net::tcp::TcpSocket::new(stack, tcp_rx_buffer, tcp_tx_buffer).unwrap();
 
-            log_info!("{}: Accepting on TCP:{}...", task_id, token.local_endpoint().port);
+            log_info!("{}: Accepting connection from {:?} on TCP:{}...", task_id, remote_addr, token.local_addr().port);
 
             socket.accept(token).await.map(|()| socket)
         })
@@ -760,12 +762,10 @@ impl<
             futures::Either::Second(socket_result) => socket_result?
         };
 
-        let remote_endpoint = socket.remote_endpoint();
-
         log_info!(
-            "{}: Received connection from {:?}",
+            "{}: Accepted connection from {:?}",
             task_id,
-            remote_endpoint
+            remote_addr
         );
 
         socket.set_keep_alive(Some(embassy_time::Duration::from_secs(30)));
@@ -790,7 +790,7 @@ impl<
         log_info!(
             "{} requests handled from {:?}",
             handled_requests_count,
-            remote_endpoint
+            remote_addr
         );
 
         Ok(shutdown_reason)

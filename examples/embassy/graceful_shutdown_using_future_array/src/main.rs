@@ -141,7 +141,7 @@ async fn main(spawner: embassy_executor::Spawner) {
 
     let iface = stack.add_iface(make_static!(cyw43::NetDriver<'static>, net_device)).unwrap();
     iface.add_ip_addr(embassy_net::wire::IpCidr::new(example_utils::ADDRESS.into(), 24)).unwrap();
-    iface.set_dhcpv4_server(Some(example_utils::dhcp_server_config()));
+    iface.set_dhcpv4_server(Some(example_utils::dhcp_server_config())).unwrap();
 
     spawner.spawn(net_task(runner).unwrap());
 

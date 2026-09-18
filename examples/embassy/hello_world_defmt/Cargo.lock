@@ -259,7 +259,7 @@ dependencies = [
 [[package]]
 name = "cyw43"
 version = "0.7.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "aligned",
  "cortex-m",
@@ -279,7 +279,7 @@ dependencies = [
 [[package]]
 name = "cyw43-pio"
 version = "0.10.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "cyw43",
  "embassy-futures",
@@ -406,7 +406,7 @@ checksum = "252afb9ae5eaa683babdc6a068b3f5726eb19e05070c731f9b2a23a7c3e8ed34"
 [[package]]
 name = "embassy-embedded-hal"
 version = "0.6.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "embassy-futures",
  "embassy-hal-internal",
@@ -422,7 +422,7 @@ dependencies = [
 [[package]]
 name = "embassy-executor"
 version = "0.10.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "cordyceps",
  "cortex-m",
@@ -436,7 +436,7 @@ dependencies = [
 [[package]]
 name = "embassy-executor-macros"
 version = "0.8.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "darling",
  "proc-macro2",
@@ -447,7 +447,7 @@ dependencies = [
 [[package]]
 name = "embassy-executor-timer-queue"
 version = "0.1.1"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "unitrait",
 ]
@@ -455,12 +455,12 @@ dependencies = [
 [[package]]
 name = "embassy-futures"
 version = "0.1.2"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 
 [[package]]
 name = "embassy-hal-internal"
 version = "0.5.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "cortex-m",
  "critical-section",
@@ -470,7 +470,7 @@ dependencies = [
 [[package]]
 name = "embassy-net"
 version = "0.9.1"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "defmt 1.1.1",
  "document-features",
@@ -478,7 +478,6 @@ dependencies = [
  "embassy-sync",
  "embassy-time",
  "embedded-io-async 0.7.0",
- "embedded-nal-async",
  "heapless 0.9.3",
  "xarxa",
  "xarxa-driver",
@@ -487,7 +486,7 @@ dependencies = [
 [[package]]
 name = "embassy-net-driver-channel"
 version = "0.4.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "embassy-futures",
  "embassy-sync",
@@ -497,7 +496,7 @@ dependencies = [
 [[package]]
 name = "embassy-rp"
 version = "0.10.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "cfg-if",
  "cortex-m",
@@ -515,13 +514,11 @@ dependencies = [
  "embedded-hal 0.2.7",
  "embedded-hal 1.0.0",
  "embedded-hal-async",
- "embedded-hal-nb",
  "embedded-io 0.7.1",
  "embedded-io-async 0.7.0",
  "embedded-storage",
  "embedded-storage-async",
  "fixed",
- "nb 1.1.0",
  "pio",
  "rand_core 0.10.1",
  "rand_core 0.6.4",
@@ -535,7 +532,7 @@ dependencies = [
 [[package]]
 name = "embassy-sync"
 version = "0.8.0"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "cfg-if",
  "critical-section",
@@ -548,7 +545,7 @@ dependencies = [
 [[package]]
 name = "embassy-time"
 version = "0.5.1"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "cfg-if",
  "critical-section",
@@ -564,7 +561,7 @@ dependencies = [
 [[package]]
 name = "embassy-time-driver"
 version = "0.2.2"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "document-features",
 ]
@@ -572,7 +569,7 @@ dependencies = [
 [[package]]
 name = "embassy-time-queue-utils"
 version = "0.3.2"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "embassy-executor-timer-queue",
  "heapless 0.9.3",
@@ -581,7 +578,7 @@ dependencies = [
 [[package]]
 name = "embassy-usb-driver"
 version = "0.2.2"
-source = "git+https://github.com/embassy-rs/embassy?rev=b62fbb4#b62fbb420a16ba2262e4c1cdf2fdd4b088e3d169"
+source = "git+https://github.com/embassy-rs/embassy?rev=6cb0922#6cb0922cdd1008e8cdea0f4eca28fffa48dd148e"
 dependencies = [
  "embedded-io-async 0.6.1",
  "embedded-io-async 0.7.0",
@@ -610,16 +607,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c4c685bbef7fe13c3c6dd4da26841ed3980ef33e841cddfa15ce8a8fb3f1884"
 dependencies = [
  "embedded-hal 1.0.0",
-]
-
-[[package]]
-name = "embedded-hal-nb"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fba4268c14288c828995299e59b12babdbe170f6c6d73731af1b4648142e8605"
-dependencies = [
- "embedded-hal 1.0.0",
- "nb 1.1.0",
 ]
 
 [[package]]
@@ -654,25 +641,6 @@ checksum = "2564b9f813c544241430e147d8bc454815ef9ac998878d30cc3055449f7fd4c0"
 dependencies = [
  "defmt 1.1.1",
  "embedded-io 0.7.1",
-]
-
-[[package]]
-name = "embedded-nal"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c56a28be191a992f28f178ec338a0bf02f63d7803244add736d026a471e6ed77"
-dependencies = [
- "nb 1.1.0",
-]
-
-[[package]]
-name = "embedded-nal-async"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb5a1bd585135d302f8f6d7de329310938093da6271b37a6c94b8798795c0c6d"
-dependencies = [
- "embedded-io-async 0.7.0",
- "embedded-nal",
 ]
 
 [[package]]
@@ -1769,18 +1737,16 @@ checksum = "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"
 
 [[package]]
 name = "unitrait"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e1e3ee3aa62b245f34e2e52292a7dc2f97716f8d95f3ab384a6d9b19244ccdd"
+version = "2.0.0"
+source = "git+https://github.com/embassy-rs/unitrait?rev=bb96601b3d293fa27d1ca2891f6ea148e534e433#bb96601b3d293fa27d1ca2891f6ea148e534e433"
 dependencies = [
  "unitrait-macros",
 ]
 
 [[package]]
 name = "unitrait-macros"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d0707a2f7725395e3c1a4ef68ba9c02b7253c9e8f45045d791bf2056e965ab14"
+version = "2.0.0"
+source = "git+https://github.com/embassy-rs/unitrait?rev=bb96601b3d293fa27d1ca2891f6ea148e534e433#bb96601b3d293fa27d1ca2891f6ea148e534e433"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1866,7 +1832,7 @@ dependencies = [
 [[package]]
 name = "xarxa"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/xarxa?rev=4312cc99a88df20c49967e2ec94befdb84e4ba36#4312cc99a88df20c49967e2ec94befdb84e4ba36"
+source = "git+https://github.com/embassy-rs/xarxa?rev=d26bf86997757e5bdb635a0eb42abcf6d6340293#d26bf86997757e5bdb635a0eb42abcf6d6340293"
 dependencies = [
  "bitflags 2.13.1",
  "byteorder",
@@ -1879,7 +1845,7 @@ dependencies = [
 [[package]]
 name = "xarxa-driver"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/xarxa?rev=4312cc99a88df20c49967e2ec94befdb84e4ba36#4312cc99a88df20c49967e2ec94befdb84e4ba36"
+source = "git+https://github.com/embassy-rs/xarxa?rev=d26bf86997757e5bdb635a0eb42abcf6d6340293#d26bf86997757e5bdb635a0eb42abcf6d6340293"
 dependencies = [
  "critical-section",
  "defmt 1.1.1",

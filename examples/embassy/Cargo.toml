@@ -44,20 +44,20 @@ static_cell = "2.1.1"
 
 # temporary patches to use updated embassy
 [patch.crates-io]
-cyw43 = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-cyw43-pio = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-executor = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-futures = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-net-driver-channel = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-net = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-rp = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-sync = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-time-driver = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-time = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-usb = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-usb-driver = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-usb-host = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
-embassy-usb-logger = { git = "https://github.com/embassy-rs/embassy", rev = "b62fbb4" }
+cyw43 = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+cyw43-pio = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-executor = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-futures = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-net-driver-channel = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-net = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-rp = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-sync = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-time-driver = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-time = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-usb = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-usb-driver = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-usb-host = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
+embassy-usb-logger = { git = "https://github.com/embassy-rs/embassy", rev = "6cb0922" }
 
 [profile.dev]
 # Rust debug is too slow.
