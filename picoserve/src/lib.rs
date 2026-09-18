@@ -750,7 +750,7 @@ impl<
             let mut socket =
                 embassy_net::tcp::TcpSocket::new(stack, tcp_rx_buffer, tcp_tx_buffer).unwrap();
 
-            log_info!("{}: Accepting on TCP:{}...", task_id, token.local_endpoint().port);
+            log_info!("{}: Accepting on TCP:{}...", task_id, token.local_addr().port);
 
             socket.accept(token).await.map(|()| socket)
         })
@@ -760,7 +760,7 @@ impl<
             futures::Either::Second(socket_result) => socket_result?
         };
 
-        let remote_endpoint = socket.remote_endpoint();
+        let remote_endpoint = socket.remote_addr();
 
         log_info!(
             "{}: Received connection from {:?}",
