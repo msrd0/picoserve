@@ -22,7 +22,7 @@ pub use layer::{Layer, Next};
 
 mod sealed {
     /// Only `picoserve` may declare types which implement [`RequestHandlerFunction`](super::RequestHandlerFunction).
-    pub trait RequestHandlerFunctionIsSealed<State, PathParameters, HandlerTypeSigniature> {}
+    pub trait RequestHandlerFunctionIsSealed<'r, State, PathParameters, HandlerTypeSigniature> {}
 
     /// Only `picoserve` may create types which implement [`RequestHandler`](super::RequestHandler).
     pub trait RequestHandlerIsSealed {}
@@ -49,32 +49,32 @@ use request_handler_function_components::{
 };
 
 /// Functions which can be used as a [`RequestHandler`].
-pub trait RequestHandlerFunction<State, PathParameters, HandlerTypeSigniature>:
-    sealed::RequestHandlerFunctionIsSealed<State, PathParameters, HandlerTypeSigniature>
+pub trait RequestHandlerFunction<'r, State, PathParameters, HandlerTypeSigniature>:
+    sealed::RequestHandlerFunctionIsSealed<'r, State, PathParameters, HandlerTypeSigniature>
 {
     /// Call the handler function and write the response to the [`ResponseWriter`].
     async fn call_request_handler_function<R: Read, W: ResponseWriter<Error = R::Error>>(
         &self,
-        state: &State,
+        state: &'r State,
         path_parameters: PathParameters,
-        request: Request<'_, R>,
+        request: Request<'r, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error>;
 }
 
-impl<State, FunctionReturn: IntoResponseWithState<State>, H: AsyncFn() -> FunctionReturn>
-    sealed::RequestHandlerFunctionIsSealed<State, (), (FunctionReturn,)> for H
+impl<'r, State, FunctionReturn: IntoResponseWithState<State>, H: AsyncFn() -> FunctionReturn>
+    sealed::RequestHandlerFunctionIsSealed<'r, State, (), (FunctionReturn,)> for H
 {
 }
 
-impl<State, FunctionReturn: IntoResponseWithState<State>, H: AsyncFn() -> FunctionReturn>
-    RequestHandlerFunction<State, (), (FunctionReturn,)> for H
+impl<'r, State, FunctionReturn: IntoResponseWithState<State>, H: AsyncFn() -> FunctionReturn>
+    RequestHandlerFunction<'r, State, (), (FunctionReturn,)> for H
 {
     async fn call_request_handler_function<R: Read, W: ResponseWriter<Error = R::Error>>(
         &self,
-        state: &State,
+        state: &'r State,
         (): (),
-        request: Request<'_, R>,
+        request: Request<'r, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
         (self)()
@@ -89,12 +89,14 @@ impl<State, FunctionReturn: IntoResponseWithState<State>, H: AsyncFn() -> Functi
 }
 
 impl<
+    'r,
     State,
     PathParameter,
     FunctionReturn: IntoResponseWithState<State>,
     H: AsyncFn(PathParameter) -> FunctionReturn,
 >
     sealed::RequestHandlerFunctionIsSealed<
+        'r,
         State,
         (PathParameter,),
         (OnePathParameter<PathParameter>, FunctionReturn),
@@ -103,18 +105,24 @@ impl<
 }
 
 impl<
+    'r,
     State,
     PathParameter,
     FunctionReturn: IntoResponseWithState<State>,
     H: AsyncFn(PathParameter) -> FunctionReturn,
-> RequestHandlerFunction<State, (PathParameter,), (OnePathParameter<PathParameter>, FunctionReturn)>
-    for H
+>
+    RequestHandlerFunction<
+        'r,
+        State,
+        (PathParameter,),
+        (OnePathParameter<PathParameter>, FunctionReturn),
+    > for H
 {
     async fn call_request_handler_function<R: Read, W: ResponseWriter<Error = R::Error>>(
         &self,
-        state: &State,
+        state: &'r State,
         (path_parameter,): (PathParameter,),
-        request: Request<'_, R>,
+        request: Request<'r, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
         (self)(path_parameter)
@@ -129,12 +137,14 @@ impl<
 }
 
 impl<
+    'r,
     State,
     PathParameters,
     FunctionReturn: IntoResponseWithState<State>,
     H: AsyncFn(PathParameters) -> FunctionReturn,
 >
     sealed::RequestHandlerFunctionIsSealed<
+        'r,
         State,
         PathParameters,
         (ManyPathParameters<PathParameters>, FunctionReturn),
@@ -143,12 +153,14 @@ impl<
 }
 
 impl<
+    'r,
     State,
     PathParameters,
     FunctionReturn: IntoResponseWithState<State>,
     H: AsyncFn(PathParameters) -> FunctionReturn,
 >
     RequestHandlerFunction<
+        'r,
         State,
         PathParameters,
         (ManyPathParameters<PathParameters>, FunctionReturn),
@@ -156,9 +168,9 @@ impl<
 {
     async fn call_request_handler_function<R: Read, W: ResponseWriter<Error = R::Error>>(
         &self,
-        state: &State,
+        state: &'r State,
         path_parameters: PathParameters,
-        request: Request<'_, R>,
+        request: Request<'r, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
         (self)(path_parameters)
@@ -175,19 +187,19 @@ impl<
 macro_rules! declare_handler_func {
     ($($($name:ident)*;)*) => {
         $(
-            impl<State, FunctionReturn: IntoResponseWithState<State>, $($name: for<'a> FromRequestParts<'a, State>,)* M, E: for<'a> FromRequest<'a, State, M>, H: AsyncFn($($name,)* E) -> FunctionReturn>
-                sealed::RequestHandlerFunctionIsSealed<State, (), (ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>, FunctionReturn)> for H
+            impl<'r, State, FunctionReturn: IntoResponseWithState<State>, $($name: FromRequestParts<'r, State>,)* M, E: FromRequest<'r, State, M>, H: AsyncFn($($name,)* E) -> FunctionReturn>
+                sealed::RequestHandlerFunctionIsSealed<'r, State, (), (ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>, FunctionReturn)> for H
             {
             }
 
-            impl<State, FunctionReturn: IntoResponseWithState<State>, $($name: for<'a> FromRequestParts<'a, State>,)* M, E: for<'a> FromRequest<'a, State, M>, H: AsyncFn($($name,)* E) -> FunctionReturn>
-                RequestHandlerFunction<State, (), (ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>, FunctionReturn)> for H
+            impl<'r, State, FunctionReturn: IntoResponseWithState<State>, $($name: FromRequestParts<'r, State>,)* M, E: FromRequest<'r, State, M>, H: AsyncFn($($name,)* E) -> FunctionReturn>
+                RequestHandlerFunction<'r, State, (), (ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>, FunctionReturn)> for H
             {
                 async fn call_request_handler_function<R: Read, W: ResponseWriter<Error = R::Error>>(
                     &self,
-                    state: &State,
+                    state: &'r State,
                     (): (),
-                    mut request: Request<'_, R>,
+                    mut request: Request<'r, R>,
                     response_writer: W,
                 ) -> Result<ResponseSent, W::Error> {
                     (self)(
@@ -206,19 +218,19 @@ macro_rules! declare_handler_func {
                 }
             }
 
-            impl<State, PathParameter, FunctionReturn: IntoResponseWithState<State>, $($name: for<'a> FromRequestParts<'a, State>,)* M, E: for<'a> FromRequest<'a, State, M>, H: AsyncFn(PathParameter, $($name,)* E,) -> FunctionReturn>
-                sealed::RequestHandlerFunctionIsSealed<State, (PathParameter,), (OnePathParameter<PathParameter>, ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>,  FunctionReturn,)> for H
+            impl<'r, State, PathParameter, FunctionReturn: IntoResponseWithState<State>, $($name: FromRequestParts<'r, State>,)* M, E: FromRequest<'r, State, M>, H: AsyncFn(PathParameter, $($name,)* E,) -> FunctionReturn>
+                sealed::RequestHandlerFunctionIsSealed<'r, State, (PathParameter,), (OnePathParameter<PathParameter>, ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>, FunctionReturn,)> for H
             {
             }
 
-            impl<State, PathParameter, FunctionReturn: IntoResponseWithState<State>, $($name: for<'a> FromRequestParts<'a, State>,)* M, E: for<'a> FromRequest<'a, State, M>, H: AsyncFn(PathParameter, $($name,)* E,) -> FunctionReturn>
-                RequestHandlerFunction<State, (PathParameter,), (OnePathParameter<PathParameter>, ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>,  FunctionReturn,)> for H
+            impl<'r, State, PathParameter, FunctionReturn: IntoResponseWithState<State>, $($name: FromRequestParts<'r, State>,)* M, E: FromRequest<'r, State, M>, H: AsyncFn(PathParameter, $($name,)* E,) -> FunctionReturn>
+                RequestHandlerFunction<'r, State, (PathParameter,), (OnePathParameter<PathParameter>, ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>,  FunctionReturn,)> for H
             {
                 async fn call_request_handler_function<R: Read, W: ResponseWriter<Error = R::Error>>(
                     &self,
-                    state: &State,
+                    state: &'r State,
                     (path_parameter,): (PathParameter,),
-                    mut request: Request<'_, R>,
+                    mut request: Request<'r, R>,
                     response_writer: W,
                 ) -> Result<ResponseSent, W::Error> {
                     (self)(
@@ -238,18 +250,18 @@ macro_rules! declare_handler_func {
                 }
             }
 
-            impl<State, PathParameters, FunctionReturn: IntoResponseWithState<State>, $($name: for<'a> FromRequestParts<'a, State>,)* M, E: for<'a> FromRequest<'a, State, M>, H: AsyncFn(PathParameters, $($name,)* E,) -> FunctionReturn>
-                sealed::RequestHandlerFunctionIsSealed<State, PathParameters, (ManyPathParameters<PathParameters>, ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>,  FunctionReturn)> for H
+            impl<'r, State, PathParameters, FunctionReturn: IntoResponseWithState<State>, $($name: FromRequestParts<'r, State>,)* M, E: FromRequest<'r, State, M>, H: AsyncFn(PathParameters, $($name,)* E,) -> FunctionReturn>
+                sealed::RequestHandlerFunctionIsSealed<'r, State, PathParameters, (ManyPathParameters<PathParameters>, ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>,  FunctionReturn)> for H
             {}
 
-            impl<State, PathParameters, FunctionReturn: IntoResponseWithState<State>, $($name: for<'a> FromRequestParts<'a, State>,)* M, E: for<'a> FromRequest<'a, State, M>, H: AsyncFn(PathParameters, $($name,)* E,) -> FunctionReturn>
-                RequestHandlerFunction<State, PathParameters, (ManyPathParameters<PathParameters>, ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>,  FunctionReturn)> for H
+            impl<'r, State, PathParameters, FunctionReturn: IntoResponseWithState<State>, $($name: FromRequestParts<'r, State>,)* M, E: FromRequest<'r, State, M>, H: AsyncFn(PathParameters, $($name,)* E,) -> FunctionReturn>
+                RequestHandlerFunction<'r, State, PathParameters, (ManyPathParameters<PathParameters>, ParametersFromRequestParts<($($name,)*)>, ParameterFromRequest<M, E>,  FunctionReturn)> for H
             {
                 async fn call_request_handler_function<R: Read, W: ResponseWriter<Error = R::Error>>(
                     &self,
-                    state: &State,
+                    state: &'r State,
                     path_parameters: PathParameters,
-                    mut request: Request<'_, R>,
+                    mut request: Request<'r, R>,
                     response_writer: W,
                 ) -> Result<ResponseSent, W::Error> {
                     (self)(
@@ -293,13 +305,13 @@ declare_handler_func!(
 );
 
 /// Handles [`Request`]s and writes the response to the provided [`ResponseWriter`].
-pub trait RequestHandler<State, PathParameters>: sealed::RequestHandlerIsSealed {
+pub trait RequestHandler<'r, State, PathParameters>: sealed::RequestHandlerIsSealed {
     /// Handle the request and write the response to the provided  [`ResponseWriter`].
     async fn call_request_handler<R: Read, W: ResponseWriter<Error = R::Error>>(
         &self,
-        state: &State,
+        state: &'r State,
         path_parameters: PathParameters,
-        request: Request<'_, R>,
+        request: Request<'r, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error>;
 }
@@ -324,18 +336,19 @@ impl<Handler, HandlerTypeSigniature> HandlerFunctionRequestHandler<Handler, Hand
 }
 
 impl<
+    'r,
     State,
     PathParameters,
     HandlerTypeSigniature,
-    Handler: RequestHandlerFunction<State, PathParameters, HandlerTypeSigniature>,
-> RequestHandler<State, PathParameters>
+    Handler: RequestHandlerFunction<'r, State, PathParameters, HandlerTypeSigniature>,
+> RequestHandler<'r, State, PathParameters>
     for HandlerFunctionRequestHandler<Handler, HandlerTypeSigniature>
 {
     async fn call_request_handler<R: Read, W: ResponseWriter<Error = R::Error>>(
         &self,
-        state: &State,
+        state: &'r State,
         path_parameters: PathParameters,
-        request: Request<'_, R>,
+        request: Request<'r, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
         self.handler
@@ -362,14 +375,14 @@ struct RequestHandlerServiceRequestHandler<Service> {
 
 impl<Service> sealed::RequestHandlerIsSealed for RequestHandlerServiceRequestHandler<Service> {}
 
-impl<State, PathParameters, Service: RequestHandlerService<State, PathParameters>>
-    RequestHandler<State, PathParameters> for RequestHandlerServiceRequestHandler<Service>
+impl<'r, State, PathParameters, Service: RequestHandlerService<State, PathParameters>>
+    RequestHandler<'r, State, PathParameters> for RequestHandlerServiceRequestHandler<Service>
 {
     async fn call_request_handler<R: Read, W: ResponseWriter<Error = R::Error>>(
         &self,
-        state: &State,
+        state: &'r State,
         path_parameters: PathParameters,
-        request: Request<'_, R>,
+        request: Request<'r, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
         self.service
@@ -383,12 +396,12 @@ pub struct MethodNotAllowed;
 
 impl sealed::RequestHandlerIsSealed for MethodNotAllowed {}
 
-impl<State, PathParameters> RequestHandler<State, PathParameters> for MethodNotAllowed {
+impl<'r, State, PathParameters> RequestHandler<'r, State, PathParameters> for MethodNotAllowed {
     async fn call_request_handler<R: Read, W: ResponseWriter<Error = R::Error>>(
         &self,
-        _state: &State,
+        _state: &'r State,
         _path_parameters: PathParameters,
-        request: Request<'_, R>,
+        request: Request<'r, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
         (

@@ -700,7 +700,7 @@ pub enum AcceptAndServeError<E: io::Error> {
     Accept(#[source] embassy_net::tcp::AcceptError),
     /// Error while serving.
     #[error("Serve: {0}")]
-    Serve(#[source] Error<E>)
+    Serve(#[source] Error<E>),
 }
 
 #[cfg(feature = "embassy")]
@@ -752,21 +752,22 @@ impl<
             let mut socket =
                 embassy_net::tcp::TcpSocket::new(stack, tcp_rx_buffer, tcp_tx_buffer).unwrap();
 
-            log_info!("{}: Accepting connection from {:?} on TCP:{}...", task_id, remote_addr, token.local_addr().port);
+            log_info!(
+                "{}: Accepting connection from {:?} on TCP:{}...",
+                task_id,
+                remote_addr,
+                token.local_addr().port
+            );
 
             socket.accept(token).await.map(|()| socket)
         })
         .await
         {
             futures::Either::First((shutdown_reason, _)) => return Ok(Some(shutdown_reason)),
-            futures::Either::Second(socket_result) => socket_result?
+            futures::Either::Second(socket_result) => socket_result?,
         };
 
-        log_info!(
-            "{}: Accepted connection from {:?}",
-            task_id,
-            remote_addr
-        );
+        log_info!("{}: Accepted connection from {:?}", task_id, remote_addr);
 
         socket.set_keep_alive(Some(embassy_time::Duration::from_secs(30)));
         socket.set_timeout(Some(embassy_time::Duration::from_secs(45)));

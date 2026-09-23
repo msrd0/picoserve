@@ -50,7 +50,7 @@ impl FunctionCodeParts {
     fn for_function_handler(method_info: &MethodInfo) -> Self {
         Self {
             ident: method_info.ident.clone(),
-            additional_generics: quote::quote! { T, Handler: RequestHandlerFunction<State, PathParameters, T> },
+            additional_generics: quote::quote! { T, Handler: for<'r> RequestHandlerFunction<'r, State, PathParameters, T> },
             parameters: quote::quote! { handler: Handler },
             field_value: quote::quote! { HandlerFunctionRequestHandler::new(handler) },
         }
@@ -111,7 +111,7 @@ impl MethodInfo {
                 #parameters
             ) -> MethodRouter<
                 #(#method_not_allowed_before,)*
-                impl RequestHandler<State, PathParameters>,
+                impl for<'r> RequestHandler<'r, State, PathParameters>,
                 #(#method_not_allowed_after,)*
             > {
                 MethodRouter {
@@ -172,7 +172,7 @@ impl MethodInfo {
                 .enumerate()
                 .map(|(index, other_method_info)| {
                     if index == method_index {
-                        quote::quote! { impl RequestHandler<State, PathParameters> }
+                        quote::quote! { impl for<'r> RequestHandler<'r, State, PathParameters> }
                     } else {
                         let type_parameter = &other_method_info.type_parameter;
 
@@ -319,7 +319,7 @@ Automatically handled the `HEAD` method by calling the `GET` handler and returni
             .collect::<Vec<_>>();
 
         let type_bindings = type_parameter_declarations.iter().map(
-            |type_parameter| quote::quote! { #type_parameter: RequestHandler<L::NextState, L::NextPathParameters> },
+            |type_parameter| quote::quote! { #type_parameter: for<'r> RequestHandler<'r, L::NextState, L::NextPathParameters> },
         );
 
         quote::quote! {
@@ -346,7 +346,7 @@ Automatically handled the `HEAD` method by calling the `GET` handler and returni
             .collect::<Vec<_>>();
 
         let type_bindings = type_parameter_declarations.iter().map(
-            |type_parameter| quote::quote! { #type_parameter: RequestHandler<State, PathParameters> },
+            |type_parameter| quote::quote! { #type_parameter: for<'r> RequestHandler<'r, State, PathParameters> },
         );
 
         let match_cases = self.iter().map(
