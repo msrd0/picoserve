@@ -53,7 +53,7 @@ impl super::IntoResponse for StatusCode {
         connection: super::Connection<'_, R>,
         response_writer: W,
     ) -> Result<crate::ResponseSent, W::Error> {
-        super::Response::new(self, format_args!("Error {}", self.0))
+        super::Response::empty(self)
             .write_to(connection, response_writer)
             .await
     }

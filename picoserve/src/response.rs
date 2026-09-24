@@ -796,11 +796,24 @@ impl IntoResponse for Redirect {
         connection: Connection<'_, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
-        (
-            self.status_code,
-            ("Location", self.location),
-            format_args!("{}\n", self.location),
-        )
+        struct LocationContent(&'static str);
+
+        impl Content for LocationContent {
+            fn content_type(&self) -> &'static str {
+                self.0.content_type()
+            }
+
+            fn content_length(&self) -> usize {
+                self.0.content_length() + 2
+            }
+
+            async fn write_content<W: Write>(self, mut writer: W) -> Result<(), W::Error> {
+                writer.write_all(self.0.as_bytes()).await?;
+                writer.write_all(b"\r\n").await
+            }
+        }
+
+        (self.status_code, ("Location", self.location), LocationContent(self.location))
             .write_to(connection, response_writer)
             .await
     }

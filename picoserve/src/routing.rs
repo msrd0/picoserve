@@ -391,14 +391,7 @@ impl<State, PathParameters> RequestHandler<State, PathParameters> for MethodNotA
         request: Request<'_, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
-        (
-            StatusCode::METHOD_NOT_ALLOWED,
-            format_args!(
-                "Method {} not allowed for {}\r\n",
-                request.parts.method(),
-                request.parts.path()
-            ),
-        )
+        (StatusCode::METHOD_NOT_ALLOWED, "Method not allowed\r\n")
             .write_to(request.body_connection.finalize().await?, response_writer)
             .await
     }
@@ -497,10 +490,7 @@ impl<State, CurrentPathParameters> PathRouter<State, CurrentPathParameters> for 
         request: Request<'_, R>,
         response_writer: W,
     ) -> Result<ResponseSent, W::Error> {
-        (
-            StatusCode::NOT_FOUND,
-            format_args!("{} not found\r\n", request.parts.path()),
-        )
+        (StatusCode::NOT_FOUND, "not found\r\n")
             .write_to(request.body_connection.finalize().await?, response_writer)
             .await
     }
@@ -667,6 +657,7 @@ impl<CurrentPathParameters: PushPathSegmentParameter<P>, P: FromStr>
 {
     type NewPathParameters = CurrentPathParameters::NewPathParameters;
 
+    #[inline(never)]
     fn parse_and_validate<
         'r,
         T,

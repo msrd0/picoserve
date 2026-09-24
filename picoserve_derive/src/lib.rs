@@ -206,7 +206,7 @@ fn try_derive_error_with_status_code(input: &DeriveInput) -> Result<TokenStream,
                 connection: picoserve::response::Connection<'_, R>,
                 response_writer: W,
             ) -> Result<picoserve::ResponseSent, W::Error> {
-                (picoserve::response::ErrorWithStatusCode::status_code(&self), format_args!("{self}\n"))
+                (picoserve::response::ErrorWithStatusCode::status_code(&self), format_args!("{self}\r\n"))
                     .write_to(connection, response_writer)
                     .await
             }
