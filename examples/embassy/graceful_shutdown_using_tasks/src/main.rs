@@ -36,7 +36,7 @@ async fn wifi_task(
             Output<'static>,
             cyw43_pio::PioSpi<'static, embassy_rp::peripherals::PIO0, 0>,
         >,
-        cyw43::Cyw43439
+        cyw43::Cyw43439,
     >,
 ) -> ! {
     runner.run().await
@@ -123,7 +123,10 @@ static CONFIG: picoserve::Config = picoserve::Config::new(picoserve::Timeouts {
 })
 .keep_connection_alive();
 
-type SharedListener<'s> = embassy_sync::mutex::Mutex<embassy_sync::blocking_mutex::raw::NoopRawMutex, embassy_net::tcp::TcpListener<'s>>;
+type SharedListener<'s> = embassy_sync::mutex::Mutex<
+    embassy_sync::blocking_mutex::raw::NoopRawMutex,
+    embassy_net::tcp::TcpListener<'s>,
+>;
 
 #[embassy_executor::task(pool_size = WEB_TASK_POOL_SIZE)]
 async fn web_task(
@@ -159,7 +162,13 @@ async fn web_task(
                 server_state.get_and(ServerState::is_shutdown),
                 shutdown_timeout,
             )
-            .accept_and_serve(task_id, stack, token, &mut tcp_rx_buffer, &mut tcp_tx_buffer)
+            .accept_and_serve(
+                task_id,
+                stack,
+                token,
+                &mut tcp_rx_buffer,
+                &mut tcp_tx_buffer,
+            )
             .await;
     }
 }
@@ -203,16 +212,22 @@ async fn main(spawner: embassy_executor::Spawner) {
     control.init(clm).await;
 
     let (stack, runner) = embassy_net::Stack::new(
-        make_static!(
-            embassy_net::StackStorage,
-            embassy_net::StackStorage::new()
-        ),
+        make_static!(embassy_net::StackStorage, embassy_net::StackStorage::new()),
         embassy_rp::clocks::RoscRng.random(),
     );
 
-    let iface = stack.add_iface(make_static!(cyw43::NetDriver<'static>, net_device)).unwrap();
-    iface.add_ip_addr(embassy_net::wire::IpCidr::new(example_utils::ADDRESS.into(), 24)).unwrap();
-    iface.set_dhcpv4_server(Some(example_utils::dhcp_server_config())).unwrap();
+    let iface = stack
+        .add_iface(make_static!(cyw43::NetDriver<'static>, net_device))
+        .unwrap();
+    iface
+        .add_ip_addr(embassy_net::wire::IpCidr::new(
+            example_utils::ADDRESS.into(),
+            24,
+        ))
+        .unwrap();
+    iface
+        .set_dhcpv4_server(Some(example_utils::dhcp_server_config()))
+        .unwrap();
 
     spawner.spawn(net_task(runner).unwrap());
 

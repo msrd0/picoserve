@@ -40,7 +40,7 @@ async fn wifi_task(
             Output<'static>,
             cyw43_pio::PioSpi<'static, embassy_rp::peripherals::PIO0, 0>,
         >,
-        cyw43::Cyw43439
+        cyw43::Cyw43439,
     >,
 ) -> ! {
     runner.run().await
@@ -120,7 +120,13 @@ async fn web_task(
     let mut http_buffer = [0; 2048];
 
     let _ = picoserve::Server::new(app, &CONFIG, &mut http_buffer)
-        .accept_and_serve(task_id, stack, token, &mut tcp_rx_buffer, &mut tcp_tx_buffer)
+        .accept_and_serve(
+            task_id,
+            stack,
+            token,
+            &mut tcp_rx_buffer,
+            &mut tcp_tx_buffer,
+        )
         .await;
 }
 
@@ -163,16 +169,22 @@ async fn main(spawner: embassy_executor::Spawner) {
     control.init(clm).await;
 
     let (stack, runner) = embassy_net::Stack::new(
-        make_static!(
-            embassy_net::StackStorage,
-            embassy_net::StackStorage::new()
-        ),
+        make_static!(embassy_net::StackStorage, embassy_net::StackStorage::new()),
         embassy_rp::clocks::RoscRng.random(),
     );
 
-    let iface = stack.add_iface(make_static!(cyw43::NetDriver<'static>, net_device)).unwrap();
-    iface.add_ip_addr(embassy_net::wire::IpCidr::new(example_utils::ADDRESS.into(), 24)).unwrap();
-    iface.set_dhcpv4_server(Some(example_utils::dhcp_server_config())).unwrap();
+    let iface = stack
+        .add_iface(make_static!(cyw43::NetDriver<'static>, net_device))
+        .unwrap();
+    iface
+        .add_ip_addr(embassy_net::wire::IpCidr::new(
+            example_utils::ADDRESS.into(),
+            24,
+        ))
+        .unwrap();
+    iface
+        .set_dhcpv4_server(Some(example_utils::dhcp_server_config()))
+        .unwrap();
 
     spawner.spawn(net_task(runner).unwrap());
 
@@ -212,7 +224,10 @@ async fn main(spawner: embassy_executor::Spawner) {
         };
         match web_task(conn_id, stack, token, app) {
             Ok(spawn_token) => spawner.spawn(spawn_token),
-            Err(_) => log::warn!("conn {}: no free socket, dropping the connection attempt", conn_id),
+            Err(_) => log::warn!(
+                "conn {}: no free socket, dropping the connection attempt",
+                conn_id
+            ),
         }
     }
 }

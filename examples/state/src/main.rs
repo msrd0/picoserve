@@ -2,7 +2,7 @@ use std::cell::RefCell;
 
 use picoserve::{
     extract::State,
-    response::{with_state::WithStateUpdate, IntoResponse, IntoResponseWithState, Redirect},
+    response::{IntoResponse, IntoResponseWithState, Redirect, with_state::WithStateUpdate},
     routing::{get, parse_path_segment},
 };
 

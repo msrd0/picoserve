@@ -73,7 +73,13 @@ async fn web_task(
     let mut http_buffer = [0; 2048];
 
     let _ = picoserve::Server::new(app, &CONFIG, &mut http_buffer)
-        .accept_and_serve(task_id, stack, token, &mut tcp_rx_buffer, &mut tcp_tx_buffer)
+        .accept_and_serve(
+            task_id,
+            stack,
+            token,
+            &mut tcp_rx_buffer,
+            &mut tcp_tx_buffer,
+        )
         .await;
 }
 
@@ -135,22 +141,28 @@ async fn main(spawner: embassy_executor::Spawner) {
     let (runner, net_device) = ncm_class.into_embassy_net_device::<4, 4>(
         picoserve::make_static!(NetState<4, 4>, NetState::new()),
         our_mac_addr,
-        MTU
+        MTU,
     );
     spawner.spawn(usb_ncm_task(runner).unwrap());
 
     // Init the network stack with static IPv4 and using the NCM device
     let (stack, runner) = embassy_net::Stack::new(
-        make_static!(
-            embassy_net::StackStorage,
-            embassy_net::StackStorage::new()
-        ),
+        make_static!(embassy_net::StackStorage, embassy_net::StackStorage::new()),
         embassy_rp::clocks::RoscRng.random(),
     );
 
-    let iface = stack.add_iface(make_static!(Device<'static>, net_device)).unwrap();
-    iface.add_ip_addr(embassy_net::wire::IpCidr::new(example_utils::ADDRESS.into(), 24)).unwrap();
-    iface.set_dhcpv4_server(Some(example_utils::dhcp_server_config())).unwrap();
+    let iface = stack
+        .add_iface(make_static!(Device<'static>, net_device))
+        .unwrap();
+    iface
+        .add_ip_addr(embassy_net::wire::IpCidr::new(
+            example_utils::ADDRESS.into(),
+            24,
+        ))
+        .unwrap();
+    iface
+        .set_dhcpv4_server(Some(example_utils::dhcp_server_config()))
+        .unwrap();
 
     spawner.spawn(net_task(runner).unwrap());
 
@@ -174,7 +186,10 @@ async fn main(spawner: embassy_executor::Spawner) {
         };
         match web_task(conn_id, stack, token, app) {
             Ok(spawn_token) => spawner.spawn(spawn_token),
-            Err(_) => log::warn!("conn {}: no free socket, dropping the connection attempt", conn_id),
+            Err(_) => log::warn!(
+                "conn {}: no free socket, dropping the connection attempt",
+                conn_id
+            ),
         }
     }
 }

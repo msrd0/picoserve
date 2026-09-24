@@ -1,7 +1,7 @@
 use picoserve::{
+    ResponseSent,
     response::IntoResponse,
     routing::{get, parse_path_segment},
-    ResponseSent,
 };
 
 struct PrefixOperation {
