@@ -61,3 +61,6 @@ embassy-usb-logger = { git = "https://github.com/embassy-rs/embassy", rev = "e23
 # Rust debug is too slow.
 # For debug builds always builds with some optimization
 opt-level = "s"
+
+[profile.release]
+lto = true
