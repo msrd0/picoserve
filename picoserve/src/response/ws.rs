@@ -92,7 +92,6 @@ impl<'r, State> crate::extract::FromRequest<'r, State> for WebSocketUpgrade {
         }
 
         let upgrade_token = crate::extract::UpgradeToken::from_request_parts(state, &request_parts)
-            .await
             .map_err(|crate::extract::NoUpgradeHeaderError| {
                 WebSocketUpgradeRejection::InvalidUpgradeHeader
             })?;

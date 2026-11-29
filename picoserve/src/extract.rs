@@ -44,7 +44,7 @@ pub trait FromRequestParts<'r, State>: Sized {
     type Rejection: IntoResponse + 'static;
 
     /// Attempt to extract from the request parts.
-    async fn from_request_parts(
+    fn from_request_parts(
         state: &'r State,
         request_parts: &RequestParts<'r>,
     ) -> Result<Self, Self::Rejection>;
@@ -57,7 +57,7 @@ macro_rules! from_request_parts {
     ($state:ident, $request:ident, $response_writer:ident $(,$name:ty)* $(,)?) => {
         (
             $(
-                match <$name as $crate::extract::FromRequestParts<_>>::from_request_parts($state, &$request.parts).await {
+                match <$name as $crate::extract::FromRequestParts<_>>::from_request_parts($state, &$request.parts) {
                     Ok(value) => value,
                     Err(err) => return err.write_to($request.body_connection.finalize().await?, $response_writer).await,
                 }
@@ -359,7 +359,7 @@ where
         request_parts: RequestParts<'r>,
         _request_body: RequestBody<'r, R>,
     ) -> Result<Self, Self::Rejection> {
-        Self::from_request_parts(state, &request_parts).await
+        Self::from_request_parts(state, &request_parts)
     }
 }
 
@@ -390,7 +390,7 @@ pub struct QueryRejection;
 impl<'r, State, T: serde::de::DeserializeOwned> FromRequestParts<'r, State> for Query<T> {
     type Rejection = QueryRejection;
 
-    async fn from_request_parts(
+    fn from_request_parts(
         _state: &'r State,
         request_parts: &RequestParts<'r>,
     ) -> Result<Self, Self::Rejection> {
@@ -522,7 +522,7 @@ pub struct State<T>(
 impl<'r, S, T: FromRef<S>> FromRequestParts<'r, S> for State<T> {
     type Rejection = core::convert::Infallible;
 
-    async fn from_request_parts(
+    fn from_request_parts(
         state: &'r S,
         _request_parts: &RequestParts<'r>,
     ) -> Result<Self, Self::Rejection> {
@@ -545,7 +545,7 @@ pub struct UpgradeToken(());
 impl<'r, State> FromRequestParts<'r, State> for UpgradeToken {
     type Rejection = NoUpgradeHeaderError;
 
-    async fn from_request_parts(
+    fn from_request_parts(
         _state: &'r State,
         request_parts: &RequestParts<'r>,
     ) -> Result<Self, Self::Rejection> {
