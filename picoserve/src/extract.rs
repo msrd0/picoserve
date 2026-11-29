@@ -46,7 +46,7 @@ pub trait FromRequestParts<'r, State>: Sized {
     /// Attempt to extract from the request parts.
     async fn from_request_parts(
         state: &'r State,
-        request_parts: &RequestParts<'r>,
+        request_parts: RequestParts<'r>,
     ) -> Result<Self, Self::Rejection>;
 }
 
@@ -57,7 +57,7 @@ macro_rules! from_request_parts {
     ($state:ident, $request:ident, $response_writer:ident $(,$name:ty)* $(,)?) => {
         (
             $(
-                match <$name as $crate::extract::FromRequestParts<_>>::from_request_parts($state, &$request.parts).await {
+                match <$name as $crate::extract::FromRequestParts<_>>::from_request_parts($state, $request.parts).await {
                     Ok(value) => value,
                     Err(err) => return err.write_to($request.body_connection.finalize().await?, $response_writer).await,
                 }
@@ -354,12 +354,12 @@ where
 {
     type Rejection = <Self as FromRequestParts<'r, State>>::Rejection;
 
-    async fn from_request<R: Read>(
+    fn from_request<R: Read>(
         state: &'r State,
         request_parts: RequestParts<'r>,
         _request_body: RequestBody<'r, R>,
-    ) -> Result<Self, Self::Rejection> {
-        Self::from_request_parts(state, &request_parts).await
+    ) -> impl Future<Output = Result<Self, Self::Rejection>> {
+        Self::from_request_parts(state, request_parts)
     }
 }
 
@@ -392,7 +392,7 @@ impl<'r, State, T: serde::de::DeserializeOwned> FromRequestParts<'r, State> for 
 
     async fn from_request_parts(
         _state: &'r State,
-        request_parts: &RequestParts<'r>,
+        request_parts: RequestParts<'r>,
     ) -> Result<Self, Self::Rejection> {
         super::url_encoded::deserialize_form(request_parts.query().unwrap_or_default())
             .map(Self)
@@ -524,7 +524,7 @@ impl<'r, S, T: FromRef<S>> FromRequestParts<'r, S> for State<T> {
 
     async fn from_request_parts(
         state: &'r S,
-        _request_parts: &RequestParts<'r>,
+        _request_parts: RequestParts<'r>,
     ) -> Result<Self, Self::Rejection> {
         Ok(State(T::from_ref(state)))
     }
@@ -547,7 +547,7 @@ impl<'r, State> FromRequestParts<'r, State> for UpgradeToken {
 
     async fn from_request_parts(
         _state: &'r State,
-        request_parts: &RequestParts<'r>,
+        request_parts: RequestParts<'r>,
     ) -> Result<Self, Self::Rejection> {
         request_parts
             .headers()

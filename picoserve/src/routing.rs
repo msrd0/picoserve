@@ -191,7 +191,7 @@ macro_rules! declare_handler_func {
                     response_writer: W,
                 ) -> Result<ResponseSent, W::Error> {
                     (self)(
-                        $(match <$name>::from_request_parts(state, &request.parts).await {
+                        $(match <$name>::from_request_parts(state, request.parts).await {
                             Ok(value) => value,
                             Err(err) => return err.write_to(request.body_connection.finalize().await?, response_writer).await,
                         },)*
@@ -223,7 +223,7 @@ macro_rules! declare_handler_func {
                 ) -> Result<ResponseSent, W::Error> {
                     (self)(
                         path_parameter,
-                        $(match <$name>::from_request_parts(state, &request.parts).await {
+                        $(match <$name>::from_request_parts(state, request.parts).await {
                             Ok(value) => value,
                             Err(err) => return err.write_to(request.body_connection.finalize().await?, response_writer).await,
                         },)*
@@ -254,7 +254,7 @@ macro_rules! declare_handler_func {
                 ) -> Result<ResponseSent, W::Error> {
                     (self)(
                         path_parameters,
-                        $(match <$name>::from_request_parts(state, &request.parts).await {
+                        $(match <$name>::from_request_parts(state, request.parts).await {
                             Ok(value) => value,
                             Err(err) => return err.write_to(request.body_connection.finalize().await?, response_writer).await,
                         },)*

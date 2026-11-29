@@ -62,7 +62,7 @@ impl<'r> picoserve::extract::FromRequestParts<'r, AppState> for NextStateRequest
 
     async fn from_request_parts(
         state: &'r AppState,
-        _request_parts: &picoserve::request::RequestParts<'r>,
+        _request_parts: picoserve::request::RequestParts<'r>,
     ) -> Result<Self, Self::Rejection> {
         Ok(Self(
             state
@@ -97,7 +97,7 @@ impl picoserve::routing::PathRouterService<AppState> for FallbackService {
             .fetch_add(1, core::sync::atomic::Ordering::SeqCst);
 
         let Ok(NextStateRequestCount(state_request_count)) =
-            NextStateRequestCount::from_request_parts(state, &request.parts).await;
+            NextStateRequestCount::from_request_parts(state, request.parts).await;
 
         format_args!("Fallback service. Name: {service_name}, Service Request Count: {service_request_count}, State Reqeust Count: {state_request_count}, Path: {path:?}\n")
             .write_to(request.body_connection.finalize().await?, response_writer)
